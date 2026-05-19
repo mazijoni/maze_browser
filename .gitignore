@@ -1,0 +1,79 @@
+# Build output
+build/
+
+# CMake user-specific files
+CMakeSettings.json
+CMakeCache.txt
+cmake_install.cmake
+CMakeFiles/
+*.cmake
+
+# CEF binaries (large — download via CMake at configure time)
+third_party/cef/
+third_party/cef_download/
+
+# Compiled output — but allow release installers
+*.exe
+!releases/*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
+*.o
+*.a
+
+# Qt generated
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.qm
+
+# Visual Studio
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln
+*.suo
+*.user
+*.aps
+*.ncb
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+out/
+x64/
+x86/
+
+# VS Code (keep workspace settings, ignore personal/local overrides)
+.vscode/settings.json
+.vscode/launch.json
+.vscode/c_cpp_properties.json
+
+# CLion / JetBrains
+.idea/
+cmake-build-*/
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+
+# Qt Creator
+*.pro.user
+*.qbs.user
+*.creator.user
+CMakeLists.txt.user

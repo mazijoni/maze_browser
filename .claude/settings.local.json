@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"g:\\\\My Drive\\\\Code\\\\maze_browser\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(cmake --build . --target orbit_browser --parallel)",
+      "Bash(cmake --build build --target orbit_ui)",
+      "Bash(cmake -S . -B build -G \"MinGW Makefiles\")",
+      "Bash(cmake -S . -B build)",
+      "Bash(/c/msys64/mingw64/bin/g++ -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -DWINVER=0x0A00 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN32_WINNT=0x0A00 -D_WIN64 -std=c++20 -I\"/G/My Drive/Code/maze_browser/build/src/ui/orbit_ui_autogen/include\" -I\"/G/My Drive/Code/maze_browser/src\" -I\"/G/My Drive/Code/maze_browser/third_party\" -I\"/G/My Drive/Code/maze_browser/third_party/cef\" -isystem /c/msys64/mingw64/include/qt6/QtCore -isystem /c/msys64/mingw64/include/qt6 -isystem /c/msys64/mingw64/share/qt6/mkspecs/win32-g++ -isystem /c/msys64/mingw64/include/qt6/QtWidgets -isystem /c/msys64/mingw64/include/qt6/QtGui -isystem /c/msys64/mingw64/include/qt6/QtNetwork -c \"/G/My Drive/Code/maze_browser/src/ui/SettingsDialog.cpp\" -o \"/G/My Drive/Code/maze_browser/build/src/ui/CMakeFiles/orbit_ui.dir/SettingsDialog.cpp.obj\")",
+      "Bash(echo \"exit:$?\")",
+      "Bash(cp \"/G/My Drive/Code/maze_browser/src/ui/SettingsDialog.cpp\" /tmp/SettingsDialog.cpp)",
+      "Bash(cp \"/G/My Drive/Code/maze_browser/src/ui/SettingsDialog.h\" /tmp/SettingsDialog.h)",
+      "Bash(/c/msys64/mingw64/bin/g++ -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -DWINVER=0x0A00 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN32_WINNT=0x0A00 -D_WIN64 -std=c++20 \"-IG:/My Drive/Code/maze_browser/build/src/ui/orbit_ui_autogen/include\" \"-IG:/My Drive/Code/maze_browser/src\" \"-IG:/My Drive/Code/maze_browser/third_party\" \"-IG:/My Drive/Code/maze_browser/third_party/cef\" -isystem /c/msys64/mingw64/include/qt6/QtCore -isystem /c/msys64/mingw64/include/qt6 -isystem /c/msys64/mingw64/share/qt6/mkspecs/win32-g++ -isystem /c/msys64/mingw64/include/qt6/QtWidgets -isystem /c/msys64/mingw64/include/qt6/QtGui -isystem /c/msys64/mingw64/include/qt6/QtNetwork -c /tmp/SettingsDialog.cpp -o /tmp/SettingsDialog.cpp.obj)"
+    ]
+  }
+}

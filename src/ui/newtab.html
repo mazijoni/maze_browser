@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #141414;
+  --surface:  rgba(255,255,255,0.05);
+  --surface2: rgba(255,255,255,0.08);
+  --border:   rgba(255,255,255,0.08);
+  --text:     rgba(255,255,255,0.90);
+  --muted:    rgba(255,255,255,0.36);
+  --accent:   #4a9eff;
+  --accent-glow: rgba(74,158,255,0.15);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── Clock ── */
+.clock {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.time {
+  font-size: 84px;
+  font-weight: 100;
+  letter-spacing: -4px;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ampm {
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  opacity: 0.32;
+  vertical-align: super;
+  margin-left: 8px;
+}
+
+.date-str {
+  margin-top: 12px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── Search ── */
+.search-wrap {
+  position: relative;
+  width: 540px;
+  max-width: 88vw;
+  margin-bottom: 10px;
+}
+
+.search-wrap input {
+  width: 100%;
+  padding: 13px 48px 13px 18px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  caret-color: var(--accent);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.search-wrap input::placeholder { color: var(--muted); }
+
+.search-wrap input:focus {
+  border-color: rgba(74,158,255,0.4);
+  background: var(--surface2);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Suggestions dropdown ── */
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #1c1c1c;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  overflow: hidden;
+  z-index: 100;
+  display: none;
+}
+
+.suggestions.visible { display: block; }
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.75);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.suggestion-item:hover,
+.suggestion-item.active {
+  background: rgba(255,255,255,0.07);
+  color: var(--text);
+}
+
+.suggestion-item svg {
+  flex-shrink: 0;
+  opacity: 0.3;
+}
+
+/* ── Shortcuts ── */
+.shortcuts {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 580px;
+  margin-top: 28px;
+}
+
+.sc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 10px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  width: 88px;
+  border: 1px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.sc:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--border);
+}
+
+.sc:active { background: rgba(255,255,255,0.09); }
+
+.sc-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sc-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.sc-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 74px;
+  text-align: center;
+  transition: color 0.12s;
+}
+
+.sc:hover .sc-label { color: rgba(255,255,255,0.6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="clock">
+    <div class="time"><span id="hm">12:00</span><span class="ampm" id="ampm">AM</span></div>
+    <div class="date-str" id="date">Monday, January 1</div>
+  </div>
+
+  <div class="search-wrap">
+    <input id="q" type="text" placeholder="Search or type a URL" autocomplete="off" spellcheck="false" autofocus>
+    <span class="search-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+        <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+      </svg>
+    </span>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div class="shortcuts" id="shortcuts"></div>
+</div>
+
+<script>
+var SITES = [
+  { label: 'Google',  url: 'https://google.com',    bg: '#1a73e8' },
+  { label: 'GitHub',  url: 'https://github.com',    bg: '#161b22' },
+  { label: 'YouTube', url: 'https://youtube.com',   bg: '#1a1a1a' },
+  { label: 'ChatGPT', url: 'https://chatgpt.com',   bg: '#0d0d0d' },
+  { label: 'Reddit',  url: 'https://reddit.com',    bg: '#1a1a1a' },
+  { label: 'Claude',  url: 'https://claude.ai',     bg: '#1a1510' },
+];
+
+// ── Shortcuts grid ──
+var grid = document.getElementById('shortcuts');
+SITES.forEach(function(s) {
+  var a = document.createElement('a');
+  a.className = 'sc';
+  a.href = s.url;
+
+  var icon = document.createElement('div');
+  icon.className = 'sc-icon';
+  icon.style.background = s.bg;
+
+  var host = s.url.replace(/https?:\/\//, '').split('/')[0];
+  var img = new Image();
+  img.src = 'https://www.google.com/s2/favicons?sz=64&domain=' + host;
+  img.onload = function() { icon.appendChild(img); };
+  img.onerror = function() {
+    icon.textContent = s.label[0];
+    icon.style.fontSize = '18px';
+  };
+
+  var lbl = document.createElement('div');
+  lbl.className = 'sc-label';
+  lbl.textContent = s.label;
+
+  a.appendChild(icon);
+  a.appendChild(lbl);
+  grid.appendChild(a);
+});
+
+// ── Clock ──
+var DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS = ['January','February','March','April','May','June',
+              'July','August','September','October','November','December'];
+
+function tick() {
+  var n = new Date();
+  var h = n.getHours();
+  var m = n.getMinutes();
+  var isAM = h < 12;
+  h = h % 12 || 12;
+  document.getElementById('hm').textContent = h + ':' + String(m).padStart(2, '0');
+  document.getElementById('ampm').textContent = isAM ? 'AM' : 'PM';
+  document.getElementById('date').textContent =
+    DAYS[n.getDay()] + ', ' + MONTHS[n.getMonth()] + ' ' + n.getDate();
+}
+tick();
+var now = new Date();
+setTimeout(function() { tick(); setInterval(tick, 60000); },
+  (60 - now.getSeconds()) * 1000 - now.getMilliseconds());
+
+// ── Search with DuckDuckGo autocomplete ──
+var q = document.getElementById('q');
+var sugBox = document.getElementById('suggestions');
+var suggestions = [];
+var activeIdx = -1;
+var debounceTimer = null;
+
+function buildUrl(v) {
+  try {
+    var candidate = v.includes('://') ? v : 'https://' + v;
+    var u = new URL(candidate);
+    if (u.hostname.includes('.') && !v.includes(' ')) return u.href;
+  } catch(e) {}
+  return 'https://www.google.com/search?q=' + encodeURIComponent(v);
+}
+
+function navigate(url) { location.href = url; }
+
+function renderSuggestions(items) {
+  suggestions = items;
+  activeIdx = -1;
+  sugBox.innerHTML = '';
+  if (items.length === 0) { sugBox.classList.remove('visible'); return; }
+  items.forEach(function(text, i) {
+    var div = document.createElement('div');
+    div.className = 'suggestion-item';
+    div.innerHTML =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="white">' +
+      '<path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>' +
+      '</svg>' + document.createTextNode(text).textContent;
+    // Rebuild with text node to avoid XSS
+    div.innerHTML = '';
+    div.innerHTML =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
+    var span = document.createElement('span');
+    span.textContent = text;
+    div.appendChild(span);
+    div.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      navigate(buildUrl(text));
+    });
+    sugBox.appendChild(div);
+  });
+  sugBox.classList.add('visible');
+}
+
+function fetchSuggestions(query) {
+  if (!query) { renderSuggestions([]); return; }
+  var url = 'https://duckduckgo.com/ac/?q=' + encodeURIComponent(query) + '&type=list';
+  var s = document.createElement('script');
+  window._ddgCb = function(data) {
+    document.body.removeChild(s);
+    delete window._ddgCb;
+    if (Array.isArray(data) && Array.isArray(data[1]))
+      renderSuggestions(data[1].slice(0, 6));
+    else
+      renderSuggestions([]);
+  };
+  s.src = url + '&callback=_ddgCb';
+  s.onerror = function() { try { document.body.removeChild(s); } catch(e) {} delete window._ddgCb; };
+  document.body.appendChild(s);
+}
+
+q.addEventListener('input', function() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(function() { fetchSuggestions(q.value.trim()); }, 180);
+});
+
+q.addEventListener('keydown', function(e) {
+  var items = sugBox.querySelectorAll('.suggestion-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    activeIdx = Math.min(activeIdx + 1, items.length - 1);
+    items.forEach(function(el, i) { el.classList.toggle('active', i === activeIdx); });
+    if (activeIdx >= 0) q.value = suggestions[activeIdx];
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeIdx = Math.max(activeIdx - 1, -1);
+    items.forEach(function(el, i) { el.classList.toggle('active', i === activeIdx); });
+  } else if (e.key === 'Enter') {
+    sugBox.classList.remove('visible');
+    var v = q.value.trim();
+    if (!v) return;
+    navigate(buildUrl(v));
+  } else if (e.key === 'Escape') {
+    renderSuggestions([]);
+  }
+});
+
+q.addEventListener('blur', function() {
+  setTimeout(function() { sugBox.classList.remove('visible'); }, 150);
+});
+
+q.addEventListener('focus', function() {
+  if (suggestions.length > 0) sugBox.classList.add('visible');
+});
+</script>
+</body>
+</html>
